@@ -70,7 +70,7 @@ Poliwise deploys as two independent services connected to managed PostgreSQL (Su
 - [ ] **CORS locked down:** Verify `ALLOWED_ORIGINS` in production includes only your real frontend URL(s) (remove `http://localhost:5173` if not needed in production).
 - [ ] **Supabase Session pooler verified:** Confirm `DATABASE_URL` uses port `5432` and `postgresql+asyncpg://`.
 - [ ] **Smoke test completed:** Open `https://<your-poliwise-url>.vercel.app`, confirm conversation `#1` loads, test **Generate Reply**, inspect **Context used by AI**, edit, and **Approve & Send**.
-- [ ] **Demo data hygiene:** If migrating from demo data to real brands/policies, replace the seeded `HydroFlow Bottles` records before exposing the deployment to agents.
+- [ ] **Demo data hygiene:** If migrating from demo data to real brands/policies, replace the seeded `BrewNest Coffee Co.` records before exposing the deployment to agents.
 
 ---
 

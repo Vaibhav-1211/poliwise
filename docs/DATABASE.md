@@ -79,7 +79,7 @@ erDiagram
 | Column | Type | Constraints | Notes |
 |--------|------|-------------|-------|
 | `id` | `BigInteger` | PK, autoincrement | |
-| `name` | `String(255)` | `NOT NULL` | Brand display name (e.g. `HydroFlow Bottles`) |
+| `name` | `String(255)` | `NOT NULL` | Brand display name (e.g. `BrewNest Coffee Co.`) |
 
 ### 2. `knowledge_base`
 | Column | Type | Constraints | Notes |
@@ -141,15 +141,16 @@ erDiagram
 ## Seed Script Behavior (`backend/seed.py`)
 
 Running `python seed.py` calls `Base.metadata.create_all` and inserts the demo dataset:
-- **Brand:** `HydroFlow Bottles`
-- **Knowledge Base:** 4 policy rows (`return`: 10-day window, `refund`: 7-day window, `shipping`: 5–7 / 2–3 business days, `cancellation`: 24-hour window)
-- **Customer:** `Priya Sharma`
-- **Order:** `HydroFlow Pro 1L Bottle`, status `delivered`
-- **Conversation + Message:** 1 thread with Priya's broken-bottle message
+- **Brand:** `BrewNest Coffee Co.`
+- **Knowledge Base:** 4 policy rows (`return`: 10-day window, `refund`: 7-day window, `shipping`: dispatched within 1 business day; 4–6 / 1–2 business days, `cancellation`: 12-hour window before dispatch)
+- **Customer:** `Elena Marlowe`
+- **Order:** `BrewNest Pour-Over Kettle 1L`, status `delivered`
+- **Conversation + Message:** 1 thread with Elena's cracked-lid message
 
-### Important Notes on Idempotency and Dates
+### Important Notes on Idempotency, Reset, and Dates
 - **Idempotent:** `seed.py` checks whether each record already exists before inserting, so re-running it will not duplicate demo rows.
-- **Relative delivery date:** When `seed.py` creates the demo order for the **first** time, it sets `delivery_date` to `now - 20 days` (and `order_date` to `delivery_date - 6 days`). Because subsequent runs find the existing order and skip insertion, the stored `delivery_date` stays anchored to the day `seed.py` **first** ran. If you want a fresh "20 days ago" demo timeline later, run `seed.py` against a clean database (or recreate/reset the demo rows).
+- **Resetting demo data:** Running `python seed.py --reset` wipes all rows from `reply_logs`, `messages`, `conversations`, `orders`, `customers`, `knowledge_base`, and `brands` (in foreign-key-safe order inside one transaction), resets ID sequences, and recreates the fresh demo dataset.
+- **Relative delivery date:** When `seed.py` creates the demo order for the **first** time (or after `--reset`), it sets `delivery_date` to `now - 20 days` (and `order_date` to `delivery_date - 6 days`). Because subsequent normal runs find the existing order and skip insertion, the stored `delivery_date` stays anchored to the day the order was created. Run `python seed.py --reset` if you want a fresh "20 days ago" demo timeline.
 
 ---
 

@@ -11,7 +11,7 @@ All notable changes to **Poliwise** are documented in this file.
 - **Hardened OpenRouter integration:** `LLMError` empty/null-content guard, configurable `OPENROUTER_MAX_TOKENS` (`1024`), `OPENROUTER_TIMEOUT_SECONDS` (`60`), `OPENROUTER_DISABLE_REASONING` (`true`) with automatic 400 fallback, bounded retries (`2s`, `4s`) on `429`/`502`/`503`/`504`/timeouts, and ordered `OPENROUTER_FALLBACK_MODELS`.
 - **Transactional reply approval:** Approving a draft in `POST /reply-logs/{log_id}` updates `reply_logs` and idempotently persists a `sender="ai"` message in `messages` within the same database transaction; the frontend re-fetches the conversation on approval.
 - **Connection pool resilience:** Configured `pool_pre_ping=True` and `pool_recycle=300` in `backend/database.py` for hosted PostgreSQL poolers.
-- **Demo seed script & unit tests:** Idempotent `backend/seed.py` (HydroFlow Bottles / Priya Sharma demo scenario) and mocked `httpx` unit tests in `backend/tests/test_llm.py`.
+- **Demo seed script & unit tests:** Idempotent `backend/seed.py` (BrewNest Coffee Co. / Elena Marlowe demo scenario) and mocked `httpx` unit tests in `backend/tests/test_llm.py`.
 
 ---
 

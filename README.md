@@ -54,7 +54,7 @@ Poliwise constrains the model to retrieved policy text and real order metadata, 
    source venv/bin/activate   # Windows: venv\Scripts\activate
    pip install -r requirements.txt
    ```
-3. **Seed the demo database (HydroFlow Bottles / Priya Sharma):**
+3. **Seed the demo database (BrewNest Coffee Co. / Elena Marlowe):**
    ```bash
    python seed.py
    ```
@@ -89,7 +89,7 @@ poliwise/
 │   ├── requirements.txt         # Runtime Python dependencies
 │   ├── requirements-dev.txt     # Development dependencies (pytest)
 │   ├── schemas.py               # Pydantic request/response schemas
-│   └── seed.py                  # Idempotent demo data seeder (HydroFlow Bottles)
+│   └── seed.py                  # Idempotent demo data seeder (BrewNest Coffee Co.)
 ├── docs/                        # Detailed documentation set
 ├── frontend/
 │   ├── public/
@@ -143,9 +143,9 @@ poliwise/
 
 ## Usage Walkthrough (Demo Data)
 
-The seed script creates demo data for **HydroFlow Bottles** and customer **Priya Sharma** (whose **HydroFlow Pro 1L Bottle** was delivered 20 days prior to initial seeding—outside both the 7-day refund window and 10-day return window):
+The seed script creates demo data for **BrewNest Coffee Co.** and customer **Elena Marlowe** (whose **BrewNest Pour-Over Kettle 1L** was delivered 20 days prior to initial seeding—outside both the 7-day refund window and 10-day return window):
 
-1. Open `http://localhost:5173`. The left panel shows Priya Sharma's order details and her message reporting a broken bottle.
+1. Open `http://localhost:5173`. The left panel shows Elena Marlowe's order details and her message reporting a cracked lid.
 2. Click **Generate Reply**. The backend matches `return` + `refund` KB entries, calls OpenRouter, creates a `draft` row in `reply_logs`, and populates the draft textarea.
 3. Expand **Context used by AI** to inspect the retrieved KB entries.
 4. Edit the draft if desired (an **Edited** badge appears when modified).

@@ -37,19 +37,19 @@ curl -s http://localhost:8000/conversations/1
   "created_at": "2026-08-25T18:30:00Z",
   "customer": {
     "id": 1,
-    "name": "Priya Sharma",
+    "name": "Elena Marlowe",
     "brand": {
       "id": 1,
-      "name": "HydroFlow Bottles"
+      "name": "BrewNest Coffee Co."
     }
   },
   "brand": {
     "id": 1,
-    "name": "HydroFlow Bottles"
+    "name": "BrewNest Coffee Co."
   },
   "order": {
     "id": 1,
-    "product_name": "HydroFlow Pro 1L Bottle",
+    "product_name": "BrewNest Pour-Over Kettle 1L",
     "order_date": "2026-07-30T18:30:00Z",
     "delivery_date": "2026-08-05T18:30:00Z",
     "status": "delivered"
@@ -58,7 +58,7 @@ curl -s http://localhost:8000/conversations/1
     {
       "id": 1,
       "sender": "customer",
-      "content": "My order was delivered but the bottle is broken. What can I do?",
+      "content": "My kettle arrived with a cracked lid. What can I do?",
       "created_at": "2026-08-25T18:30:00Z"
     }
   ]
@@ -99,12 +99,12 @@ curl -s -X POST http://localhost:8000/generate-reply \
 ```json
 {
   "reply_log_id": 1,
-  "ai_generated_response": "I am sorry to hear your HydroFlow Pro 1L Bottle arrived broken...",
+  "ai_generated_response": "I am sorry to hear your BrewNest Pour-Over Kettle 1L arrived with a cracked lid...",
   "retrieved_context": [
     {
       "id": 1,
       "category": "return",
-      "content": "Items can be returned within 10 days of delivery if unused and in original packaging."
+      "content": "Unopened items can be returned within 10 days of delivery in their original packaging."
     },
     {
       "id": 2,
@@ -172,12 +172,12 @@ curl -s -X POST http://localhost:8000/reply-logs/1 \
 {
   "id": 1,
   "conversation_id": 1,
-  "customer_message": "My order was delivered but the bottle is broken. What can I do?",
+  "customer_message": "My kettle arrived with a cracked lid. What can I do?",
   "retrieved_context": [
     {
       "id": 1,
       "category": "return",
-      "content": "Items can be returned within 10 days of delivery if unused and in original packaging."
+      "content": "Unopened items can be returned within 10 days of delivery in their original packaging."
     },
     {
       "id": 2,
@@ -185,7 +185,7 @@ curl -s -X POST http://localhost:8000/reply-logs/1 \
       "content": "Refunds are only permitted within 7 days of delivery for damaged or defective items."
     }
   ],
-  "ai_generated_response": "I am sorry to hear your HydroFlow Pro 1L Bottle arrived broken...",
+  "ai_generated_response": "I am sorry to hear your BrewNest Pour-Over Kettle 1L arrived with a cracked lid...",
   "agent_edited_response": "Edited reply text here.",
   "final_response": "Edited reply text here.",
   "status": "approved",

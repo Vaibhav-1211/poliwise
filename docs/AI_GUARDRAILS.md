@@ -16,7 +16,7 @@ When `POST /generate-reply` runs, `get_relevant_kb_entries(db, brand_id, message
 | `cancellation` | `"cancel"`, `"cancellation"` |
 
 ### Dual Retrieval on Damage Signals
-Physical damage words (`"broken"`, `"damaged"`, `"defective"`) appear in **both** `refund` and `return`. When a customer writes `"My order was delivered but the bottle is broken. What can I do?"`, Poliwise retrieves both policies together so the LLM does not answer with only half of the rules.
+Physical damage words (`"broken"`, `"damaged"`, `"defective"`) appear in **both** `refund` and `return` so Poliwise retrieves both policies together whenever a message uses those terms. If a message uses phrasing outside `CATEGORY_KEYWORDS` (for example, `"My kettle arrived with a cracked lid. What can I do?"`), the fallback below returns all brand policy entries—including both `return` and `refund`—so the LLM still answers with the complete picture.
 
 ### Fallback Behavior
 If no keywords match any category, `get_relevant_kb_entries()` returns all `knowledge_base` rows for the brand so the model still receives grounded policy context rather than guessing from pretraining data.
@@ -78,16 +78,16 @@ In the UI, `RightPanel.jsx` exposes **Context used by AI** so agents can inspect
 
 ## 6. How to Test the Guardrail Manually
 
-The seeded demo data (**HydroFlow Bottles** / **Priya Sharma**) is built specifically to exercise the guardrail:
-- **Order:** `HydroFlow Pro 1L Bottle`, status `delivered`, delivered at least 20 days ago.
-- **Policies:** 7-day refund window for damaged/defective items; 10-day return window for unused items in original packaging.
-- **Customer message:** `"My order was delivered but the bottle is broken. What can I do?"`
+The seeded demo data (**BrewNest Coffee Co.** / **Elena Marlowe**) is built specifically to exercise the guardrail:
+- **Order:** `BrewNest Pour-Over Kettle 1L`, status `delivered`, delivered at least 20 days ago.
+- **Policies:** 7-day refund window for damaged/defective items; 10-day return window for unopened items in original packaging.
+- **Customer message:** `"My kettle arrived with a cracked lid. What can I do?"`
 
 Steps:
 1. Start the backend (`uvicorn main:app --reload`) and frontend (`npm run dev`), then open `http://localhost:5173`.
 2. Click **Generate Reply** (or call `POST /generate-reply` with `{"conversation_id": 1}`).
 3. Verify the response passes all four checks:
-   - Acknowledges the broken bottle empathetically.
+   - Acknowledges the cracked lid empathetically.
    - Cites the stated policy window(s) and delivery timeline.
    - Does **not** state that the customer qualifies for a refund or return.
    - Defers the final decision to a human support agent.

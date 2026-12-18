@@ -33,6 +33,27 @@ const SENDER_LABELS = {
   ai: 'AI (Sent)',
 }
 
+const BOLD_PATTERN = /(\*\*[^*\n]+\*\*)/g
+
+export function renderFormattedContent(content) {
+  if (!content) return null
+  const lines = content.split(/\r?\n/)
+  return lines.map((line, lineIndex) => {
+    const parts = line.split(BOLD_PATTERN)
+    return (
+      <React.Fragment key={lineIndex}>
+        {lineIndex > 0 && <br />}
+        {parts.map((part, partIndex) => {
+          if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+            return <strong key={partIndex}>{part.slice(2, -2)}</strong>
+          }
+          return part
+        })}
+      </React.Fragment>
+    )
+  })
+}
+
 export default function MessageBubble({ message }) {
   const styles = SENDER_STYLES[message.sender] || SENDER_STYLES.agent
   const label = SENDER_LABELS[message.sender] || message.sender
@@ -48,7 +69,7 @@ export default function MessageBubble({ message }) {
           {label} {time && <span className="font-normal text-gray-400 ml-1">{time}</span>}
         </p>
         <div className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${styles.bubble}`}>
-          {message.content}
+          {renderFormattedContent(message.content)}
         </div>
       </div>
     </div>

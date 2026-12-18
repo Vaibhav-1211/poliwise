@@ -2,7 +2,7 @@
 SQLAlchemy ORM models for Poliwise.
 
 Tables:
-  brands           — brand accounts (e.g. HydroFlow Bottles)
+  brands           — brand accounts (e.g. BrewNest Coffee Co.)
   knowledge_base   — brand-specific policy snippets by category
   customers        — customers associated with a brand
   orders           — customer orders

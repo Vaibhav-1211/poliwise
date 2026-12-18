@@ -2,26 +2,28 @@
 Seed script — populates the database with mock data for local development.
 
 Run with:
-  python seed.py
+  python seed.py          # idempotent (safe to re-run)
+  python seed.py --reset  # wipe all 7 tables and reseed from scratch
 
 Data created:
-  - Brand: HydroFlow Bottles
+  - Brand: BrewNest Coffee Co.
   - KB entries: return, refund, shipping, cancellation policies
-  - Customer: Priya Sharma (linked to HydroFlow)
-  - Order: Priya's HydroFlow bottle (delivered 20 days ago, status "delivered")
-  - Conversation: 1 thread for Priya
-  - Message: Priya's initial broken bottle complaint
+  - Customer: Elena Marlowe (linked to BrewNest Coffee Co.)
+  - Order: Elena's BrewNest Pour-Over Kettle 1L (delivered 20 days ago, status "delivered")
+  - Conversation: 1 thread for Elena
+  - Message: Elena's initial cracked lid complaint
 
 NOTE: This script is idempotent via "INSERT ... ON CONFLICT DO NOTHING" style logic —
 it checks for existing records before inserting so it's safe to run multiple times.
 """
 
+import argparse
 import asyncio
 import os
 from datetime import datetime, timedelta, timezone
 
 from dotenv import load_dotenv
-from sqlalchemy import select
+from sqlalchemy import delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 load_dotenv()
@@ -33,20 +35,45 @@ engine = create_async_engine(DATABASE_URL, echo=False)
 AsyncSessionLocal = async_sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)
 
 
-async def seed():
+async def seed(reset: bool = False):
     # Import here so we can reuse models without circular import issues
-    from models import Base, Brand, Conversation, Customer, KnowledgeBase, Message, Order
+    from models import Base, Brand, Conversation, Customer, KnowledgeBase, Message, Order, ReplyLog
 
     async with engine.begin() as conn:
         # Create all tables if they don't exist yet
         await conn.run_sync(Base.metadata.create_all)
 
     async with AsyncSessionLocal() as db:
+        if reset:
+            reset_models = [
+                ReplyLog,
+                Message,
+                Conversation,
+                Order,
+                Customer,
+                KnowledgeBase,
+                Brand,
+            ]
+            table_names = ", ".join(m.__tablename__ for m in reset_models)
+            print(
+                f"WARNING: --reset will DELETE ALL DATA from these tables: {table_names}."
+            )
+            for model in reset_models:
+                await db.execute(delete(model))
+                seq_table = model.__tablename__
+                await db.execute(
+                    text(
+                        f"SELECT setval(pg_get_serial_sequence('{seq_table}', 'id'), 1, false)"
+                    )
+                )
+            await db.flush()
+            print("Cleared all rows and reset ID sequences.")
+
         # ------------------------------------------------------------------ Brand
-        result = await db.execute(select(Brand).where(Brand.name == "HydroFlow Bottles"))
+        result = await db.execute(select(Brand).where(Brand.name == "BrewNest Coffee Co."))
         brand = result.scalar_one_or_none()
         if brand is None:
-            brand = Brand(name="HydroFlow Bottles")
+            brand = Brand(name="BrewNest Coffee Co.")
             db.add(brand)
             await db.flush()
             print(f"Created brand: {brand.name} (id={brand.id})")
@@ -57,7 +84,7 @@ async def seed():
         kb_entries = [
             {
                 "category": "return",
-                "content": "Items can be returned within 10 days of delivery if unused and in original packaging.",
+                "content": "Unopened items can be returned within 10 days of delivery in their original packaging.",
             },
             {
                 "category": "refund",
@@ -65,11 +92,11 @@ async def seed():
             },
             {
                 "category": "shipping",
-                "content": "Standard shipping takes 5-7 business days. Express shipping takes 2-3 business days.",
+                "content": "Orders are dispatched within 1 business day. Standard shipping takes 4-6 business days, and express shipping takes 1-2 business days.",
             },
             {
                 "category": "cancellation",
-                "content": "Orders can be cancelled within 24 hours of placement, before shipping begins.",
+                "content": "Orders can be cancelled within 12 hours of placement, as long as dispatch has not started.",
             },
         ]
 
@@ -92,11 +119,11 @@ async def seed():
 
         # ------------------------------------------------------------------ Customer
         result = await db.execute(
-            select(Customer).where(Customer.name == "Priya Sharma", Customer.brand_id == brand.id)
+            select(Customer).where(Customer.name == "Elena Marlowe", Customer.brand_id == brand.id)
         )
         customer = result.scalar_one_or_none()
         if customer is None:
-            customer = Customer(name="Priya Sharma", brand_id=brand.id)
+            customer = Customer(name="Elena Marlowe", brand_id=brand.id)
             db.add(customer)
             await db.flush()
             print(f"Created customer: {customer.name} (id={customer.id})")
@@ -117,7 +144,7 @@ async def seed():
         if order is None:
             order = Order(
                 customer_id=customer.id,
-                product_name="HydroFlow Pro 1L Bottle",
+                product_name="BrewNest Pour-Over Kettle 1L",
                 order_date=order_date,
                 delivery_date=delivery_date,
                 status="delivered",
@@ -156,7 +183,7 @@ async def seed():
             msg = Message(
                 conversation_id=conv.id,
                 sender="customer",
-                content="My order was delivered but the bottle is broken. What can I do?",
+                content="My kettle arrived with a cracked lid. What can I do?",
             )
             db.add(msg)
             print("Created initial customer message")
@@ -171,5 +198,18 @@ async def seed():
         print(f"\n   Start the backend then open: http://localhost:5173")
 
 
+def main():
+    parser = argparse.ArgumentParser(
+        description="Seed Poliwise demo data (idempotent by default)."
+    )
+    parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Delete all rows from reply_logs, messages, conversations, orders, customers, knowledge_base, and brands before reseeding.",
+    )
+    args = parser.parse_args()
+    asyncio.run(seed(reset=args.reset))
+
+
 if __name__ == "__main__":
-    asyncio.run(seed())
+    main()

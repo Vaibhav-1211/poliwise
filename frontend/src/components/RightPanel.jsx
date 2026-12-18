@@ -17,6 +17,7 @@
 
 import React, { useState } from 'react'
 import { generateReply, approveReplyLog } from '../api.js'
+import { renderFormattedContent } from './MessageBubble.jsx'
 
 function CategoryBadge({ category }) {
   const colours = {
@@ -55,6 +56,8 @@ export default function RightPanel({ conversation, onApproved }) {
 
   // True only when the agent has typed changes that differ from the original AI output.
   const agentHasEdited = aiResponse !== '' && draft !== aiResponse
+  const hasDraft = replyLogId !== null
+  const isDraftBlank = !draft.trim()
 
   async function handleGenerate() {
     setIsGenerating(true)
@@ -78,7 +81,7 @@ export default function RightPanel({ conversation, onApproved }) {
   }
 
   async function handleApprove() {
-    if (!replyLogId) return
+    if (!replyLogId || isDraftBlank) return
     setIsApproving(true)
     setError(null)
     try {
@@ -132,7 +135,7 @@ export default function RightPanel({ conversation, onApproved }) {
             >
               {isGenerating
                 ? '⏳ Generating…'
-                : draft
+                : hasDraft
                 ? '🔄 Regenerate'
                 : '✨ Generate Reply'}
             </button>
@@ -147,7 +150,7 @@ export default function RightPanel({ conversation, onApproved }) {
         )}
 
         {/* ── AI Draft (editable textarea) ── */}
-        {draft && !approved && (
+        {hasDraft && !approved && (
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 flex items-center gap-2">
               AI Draft — Edit before approving
@@ -172,7 +175,7 @@ export default function RightPanel({ conversation, onApproved }) {
             <p className="text-xs font-semibold text-green-600 uppercase tracking-wider mb-1">
               ✅ Sent to Customer
             </p>
-            <p className="text-sm text-green-800 leading-relaxed">{draft}</p>
+            <p className="text-sm text-green-800 leading-relaxed">{renderFormattedContent(draft)}</p>
           </div>
         )}
 
@@ -201,17 +204,19 @@ export default function RightPanel({ conversation, onApproved }) {
       </div>
 
       {/* ── Approve Button (sticky footer) ── */}
-      {draft && !approved && (
+      {hasDraft && !approved && (
         <div className="px-6 py-4 border-t border-gray-100 bg-white">
           <button
             onClick={handleApprove}
-            disabled={isApproving || !draft.trim()}
+            disabled={isApproving || isDraftBlank}
             className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white text-sm font-semibold py-2.5 px-4 rounded-xl transition-colors"
           >
             {isApproving ? '⏳ Approving…' : '✅ Approve & Send'}
           </button>
-          <p className="text-xs text-gray-400 text-center mt-2">
-            Review the draft above before approving. You can edit it freely.
+          <p className={`text-xs text-center mt-2 ${isDraftBlank ? 'text-amber-600 font-medium' : 'text-gray-400'}`}>
+            {isDraftBlank
+              ? "Reply can't be empty"
+              : 'Review the draft above before approving. You can edit it freely.'}
           </p>
         </div>
       )}

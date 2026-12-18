@@ -90,7 +90,7 @@ With the virtual environment activated inside `backend/`:
 ```bash
 python seed.py
 ```
-This creates all 7 tables and inserts the **HydroFlow Bottles / Priya Sharma** demo data (idempotent; safe to run multiple times).
+This creates all 7 tables and inserts the **BrewNest Coffee Co. / Elena Marlowe** demo data (idempotent; safe to run multiple times). Use `python seed.py --reset` to wipe and recreate the demo data.
 
 ### Start the Backend Server
 ```bash

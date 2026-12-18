@@ -7,10 +7,10 @@ GUARDRAIL DESIGN:
   explicitly covers, or when key facts (like exact days since delivery) place them outside a
   policy window.
 
-  For example: HydroFlow's refund policy allows refunds within 7 days of delivery. If a customer's
+  For example: BrewNest's refund policy allows refunds within 7 days of delivery. If a customer's
   order was delivered 20 days ago, the model should NOT say "I'm sorry, you are not eligible for
   a refund." Instead, it should:
-    1. Acknowledge the customer's issue (broken bottle) with empathy.
+    1. Acknowledge the customer's issue (cracked lid) with empathy.
     2. Cite what the policy says (verbatim or closely paraphrased).
     3. Note that the situation may need human review because the delivery date falls outside
        the standard window — without making a definitive eligibility call.
