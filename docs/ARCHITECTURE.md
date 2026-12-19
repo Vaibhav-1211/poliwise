@@ -8,12 +8,12 @@ Poliwise is a two-tier web application backed by PostgreSQL and the OpenRouter C
 
 | Component | Path | Responsibility |
 |-----------|------|----------------|
-| **React SPA** | [`frontend/src/App.jsx`](../frontend/src/App.jsx) | Two-column workspace; loads conversation `#1`, coordinates approval refresh |
+| **React SPA** | [`frontend/src/App.jsx`](../frontend/src/App.jsx) | Responsive workspace (stacked below `lg`, 40/60 split on desktop); loads conversation `#1`, coordinates approvals and **Start fresh** reset |
 | **Left Panel** | [`frontend/src/components/LeftPanel.jsx`](../frontend/src/components/LeftPanel.jsx) | Displays brand name, customer name, latest order card, and message timeline |
-| **Right Panel** | [`frontend/src/components/RightPanel.jsx`](../frontend/src/components/RightPanel.jsx) | Triggers AI draft generation, tracks agent edits, displays retrieved KB entries, and sends approvals |
+| **Right Panel** | [`frontend/src/components/RightPanel.jsx`](../frontend/src/components/RightPanel.jsx) | Triggers AI draft generation, tracks agent edits, clears drafts, displays retrieved KB entries, and sends approvals |
 | **API Client** | [`frontend/src/api.js`](../frontend/src/api.js) | Axios instance targeting `VITE_API_URL` (default `http://localhost:8000`) |
-| **FastAPI App** | [`backend/main.py`](../backend/main.py) | Exposes 3 HTTP endpoints, configures CORS via `ALLOWED_ORIGINS`, maps LLM failures to `502` |
-| **CRUD Layer** | [`backend/crud.py`](../backend/crud.py) | Eager conversation loading, keyword KB matching, `reply_logs` creation, and transactional approval |
+| **FastAPI App** | [`backend/main.py`](../backend/main.py) | Exposes 4 HTTP endpoints (including `POST /conversations/{id}/reset`), configures CORS via `ALLOWED_ORIGINS`, maps LLM failures to `502` |
+| **CRUD Layer** | [`backend/crud.py`](../backend/crud.py) | Eager conversation loading, keyword KB matching, `reply_logs` creation, transactional approval and demo reset |
 | **LLM Client** | [`backend/llm.py`](../backend/llm.py) | Builds anti-hallucination system prompts and executes hardened OpenRouter requests |
 | **ORM & Schemas** | [`backend/models.py`](../backend/models.py), [`backend/schemas.py`](../backend/schemas.py) | 7 SQLAlchemy models and Pydantic request/response validation |
 | **DB Engine** | [`backend/database.py`](../backend/database.py) | Async SQLAlchemy engine (`asyncpg`) with `pool_pre_ping=True` and `pool_recycle=300` |
@@ -26,7 +26,7 @@ Poliwise is a two-tier web application backed by PostgreSQL and the OpenRouter C
 flowchart LR
     Agent["Support Agent Browser"] -->|"HTTPS / Localhost"| Frontend["React + Vite Frontend (frontend/)"]
     Frontend -->|"Axios JSON over HTTP"| API["FastAPI Backend (backend/main.py)"]
-    API -->|"crud.py + database.py"| DB[("PostgreSQL / Supabase")]
+    API -->|"crud.py + database.py"| DB[("PostgreSQL / Supabase (RLS enabled)")]
     API -->|"llm.py (httpx)"| OpenRouter["OpenRouter Chat Completions API"]
 ```
 

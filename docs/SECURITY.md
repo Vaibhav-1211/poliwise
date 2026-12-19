@@ -33,7 +33,15 @@ CORS is configured in [`backend/main.py`](../backend/main.py) using `ALLOWED_ORI
 
 ---
 
-## 4. Key Rotation
+## 4. Database Access (Row Level Security)
+
+- **RLS enabled on all 7 tables:** In Supabase PostgreSQL, Row Level Security (RLS) is enabled on `brands`, `knowledge_base`, `customers`, `orders`, `conversations`, `messages`, and `reply_logs` with **no policies** defined.
+- **Data API locked out:** With RLS enabled and zero permissive policies, the public Supabase Data API (`anon` key) cannot read, insert, update, or delete rows in any table.
+- **Backend direct access:** The FastAPI backend connects directly as the `postgres` role via the Session pooler (port `5432`), which bypasses RLS so application queries work normally without exposing direct database access to browsers.
+
+---
+
+## 5. Key Rotation
 
 - **OpenRouter API key:**
   1. Generate a new key in OpenRouter with a spend cap.
@@ -47,9 +55,9 @@ CORS is configured in [`backend/main.py`](../backend/main.py) using `ALLOWED_ORI
 
 ---
 
-## 5. Current Security Limitations
+## 6. Current Security Limitations
 
-Poliwise v1.0.0 is an initial single-workspace MVP with the following known limitations:
+Poliwise v1.0.2 is a single-workspace portfolio demo with the following known limitations:
 - **No authentication or authorization:** Anyone who can reach the backend URL can call `GET /conversations/{id}`, `POST /generate-reply`, and `POST /reply-logs/{id}` without logging in.
 - **Unauthenticated demo reset endpoint:** `POST /conversations/{id}/reset` is intentionally unauthenticated for the live demo so visitors can click **Start fresh** to clear replies while preserving the customer message and parent tables. To disable it in shared or production deployments, set `ENABLE_DEMO_RESET=false` (the endpoint returns HTTP `403` and the UI disables the button with a tooltip). Per-visitor conversations and agent authentication are on the roadmap.
 - **No rate limiting:** `POST /generate-reply` has no per-user or per-IP rate limit, which could allow OpenRouter quota exhaustion if exposed publicly without an auth proxy or API gateway.
@@ -57,13 +65,13 @@ Poliwise v1.0.0 is an initial single-workspace MVP with the following known limi
 
 ---
 
-## 6. Recommended Next Hardening Steps
+## 7. Recommended Next Hardening Steps
 
 1. **Add agent authentication:** Require JWT/session auth (e.g., Supabase Auth or OAuth/OIDC) on all FastAPI endpoints.
 2. **Enforce tenant/brand authorization:** Scope all `crud.py` queries by the authenticated agent's `brand_id` / organization.
 3. **Add rate limiting:** Apply per-agent and per-IP rate limits on `POST /generate-reply` (e.g., via reverse proxy or SlowAPI).
 4. **Tighten CORS methods/headers:** Restrict `allow_methods` and `allow_headers` to only `GET`, `POST`, `OPTIONS`, and `Content-Type` / `Authorization`.
-5. **Enable Supabase Row-Level Security (RLS)** if any client or external tool accesses Postgres directly outside the backend service role.
+5. **Keep Supabase RLS enabled** with no public policies unless you intentionally introduce scoped client-side access with strict tenant policies.
 
 ---
 

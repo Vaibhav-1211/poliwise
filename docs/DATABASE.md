@@ -1,6 +1,6 @@
 # Database Schema
 
-Poliwise uses PostgreSQL via async SQLAlchemy (`asyncpg`) with seven tables defined in [`backend/models.py`](../backend/models.py).
+Poliwise uses PostgreSQL via async SQLAlchemy (`asyncpg`) with seven tables defined in [`backend/models.py`](../backend/models.py). Row Level Security (RLS) is enabled on all 7 tables in Supabase with no policies, locking out the Data API (`anon` key); the FastAPI backend connects directly as the `postgres` role.
 
 ---
 

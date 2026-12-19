@@ -2,7 +2,11 @@
 
 The Poliwise backend is a FastAPI service exposing four JSON endpoints. Interactive OpenAPI documentation is served automatically at `GET /docs` (`title: "Poliwise API"`, `version: "1.0.0"`), and the raw schema is available at `GET /openapi.json`.
 
-Base URL (local development): `http://localhost:8000`
+The production API base URL is shared on request.
+
+- **Interactive docs (local):** `http://localhost:8000/docs`
+- **Base URL (local development):** `http://localhost:8000`
+- **Production frontend (Vercel):** `https://poliwise.vercel.app`
 
 ---
 

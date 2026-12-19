@@ -1,6 +1,6 @@
 # Local Setup Guide
 
-This guide walks through setting up **Poliwise** locally on macOS/Linux and Windows, configuring Supabase and OpenRouter, running tests, and resolving common issues.
+This guide walks through setting up **Poliwise** locally on macOS/Linux and Windows, configuring Supabase and OpenRouter, running tests, and resolving common issues. For the live demo, visit [https://poliwise.vercel.app](https://poliwise.vercel.app).
 
 ---
 
@@ -83,6 +83,7 @@ OPENROUTER_DISABLE_REASONING=true
 ALLOWED_ORIGINS=http://localhost:5173
 APP_URL=http://localhost:5173
 APP_NAME=Poliwise
+ENABLE_DEMO_RESET=true
 ```
 
 ### Seed Demo Data
@@ -132,7 +133,7 @@ Open `http://localhost:5173`.
 
 ## 5. Running Unit Tests
 
-Backend unit tests live in [`backend/tests/test_llm.py`](../backend/tests/test_llm.py) and use mocked `httpx` responses (no live OpenRouter or database calls).
+Backend unit tests live in [`backend/tests/test_llm.py`](../backend/tests/test_llm.py) and [`backend/tests/test_reset.py`](../backend/tests/test_reset.py) (10 tests total) and use mocked `httpx` / database sessions (no live OpenRouter or database calls).
 
 Inside `backend/` with `venv` activated:
 ```bash

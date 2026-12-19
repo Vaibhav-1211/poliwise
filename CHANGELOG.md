@@ -2,6 +2,19 @@
 
 All notable changes to **Poliwise** are documented in this file.
 
+## v1.0.2 — 2026-12-19
+
+### Added
+- **Link-preview metadata & icons:** Added static Open Graph and Twitter/X Card tags (`canonical`, `theme-color`, absolute URLs for `https://poliwise.vercel.app`), `og-image.png` (`1200×630`), `og-image-square.png` (`600×600`), and `apple-touch-icon.png` (`180×180`).
+- **Production deployment:** Deployed frontend to Vercel (`https://poliwise.vercel.app`) and backend to Railway (`backend/` root, `uvicorn main:app --host 0.0.0.0 --port $PORT`) backed by Supabase PostgreSQL and OpenRouter.
+- **Database RLS hardening:** Enabled Row Level Security (RLS) on all 7 Supabase tables with no policies, locking out the Data API (`anon` key) while the backend connects directly as the `postgres` role.
+
+### Changed
+- **Documentation updates:** Updated `README.md`, `docs/DEPLOYMENT.md`, `docs/SECURITY.md`, `docs/API.md`, `docs/SETUP.md`, `docs/ARCHITECTURE.md`, and `docs/DATABASE.md` to reflect Railway + Vercel deployment, RLS, all 4 endpoints, and the current 10-test suite.
+- Production API URL removed from public-facing docs.
+
+---
+
 ## v1.0.1 — Demo Reset, Failure Diagnostics & Responsive Layout
 
 ### Added
