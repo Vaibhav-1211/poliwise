@@ -138,6 +138,39 @@ YOUR INSTRUCTIONS — READ CAREFULLY:
 """
 
 
+def _sanitize_error_message(raw: str, max_len: int = 200) -> str:
+    """Collapse whitespace, redact the API key if echoed, and truncate to max_len chars."""
+    text = " ".join((raw or "").split())
+    if OPENROUTER_API_KEY:
+        text = text.replace(OPENROUTER_API_KEY, "[REDACTED]")
+    return text[:max_len]
+
+
+def _http_error_message(exc: httpx.HTTPStatusError) -> str:
+    """Extract a short provider error message without logging headers or prompts."""
+    response = exc.response
+    try:
+        data = response.json()
+        if isinstance(data, dict):
+            err = data.get("error")
+            if isinstance(err, dict) and err.get("message"):
+                return _sanitize_error_message(str(err["message"]))
+            if err:
+                return _sanitize_error_message(str(err))
+    except Exception:
+        pass
+    return _sanitize_error_message(response.text or str(exc))
+
+
+def _log_model_failure(model: str, status: str | int, message: str) -> None:
+    """Log one concise failure line with model, status, and short sanitized message."""
+    clean = _sanitize_error_message(message)
+    print(
+        f"[llm] OpenRouter attempt failed: model={model} status={status} message={clean}",
+        flush=True,
+    )
+
+
 def _extract_reply_text(data: dict[str, Any]) -> str:
     """Validate OpenRouter response shape and return non-empty assistant text."""
     choices = data.get("choices")
@@ -205,15 +238,23 @@ async def _call_single_model(
             try:
                 response = await _post_chat_completion(client, headers, payload)
                 return _extract_reply_text(response.json())
-            except httpx.TimeoutException:
+            except LLMError as exc:
+                _log_model_failure(model, "empty", str(exc))
+                raise
+            except httpx.TimeoutException as exc:
+                _log_model_failure(model, "timeout", str(exc) or type(exc).__name__)
                 if attempt >= len(RETRY_DELAYS_SECONDS):
                     raise
                 await asyncio.sleep(RETRY_DELAYS_SECONDS[attempt])
             except httpx.HTTPStatusError as exc:
                 status = exc.response.status_code
+                _log_model_failure(model, status, _http_error_message(exc))
                 if status not in RETRYABLE_STATUS_CODES or attempt >= len(RETRY_DELAYS_SECONDS):
                     raise
                 await asyncio.sleep(RETRY_DELAYS_SECONDS[attempt])
+            except httpx.HTTPError as exc:
+                _log_model_failure(model, type(exc).__name__, str(exc))
+                raise
 
     raise LLMError("Model returned no text (finish_reason=unknown)")
 

@@ -105,3 +105,12 @@ class ReplyLogSchema(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+# ---------------------------------------------------------------------------
+# Reset demo conversation
+# ---------------------------------------------------------------------------
+
+class ResetConversationResponse(BaseModel):
+    deleted_reply_logs: int
+    deleted_messages: int

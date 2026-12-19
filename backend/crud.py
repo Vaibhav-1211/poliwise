@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -179,3 +179,33 @@ async def update_reply_log(
     await db.commit()
     await db.refresh(log)
     return log
+
+
+async def reset_conversation(
+    db: AsyncSession, conversation_id: int
+) -> Optional[dict[str, int]]:
+    """
+    Delete all reply_logs and agent/ai messages for a conversation in one transaction.
+    Preserves all customer messages and parent records (brand, customer, order, KB, conversation).
+    Returns None if the conversation does not exist.
+    """
+    exists = await db.execute(
+        select(Conversation.id).where(Conversation.id == conversation_id)
+    )
+    if exists.scalar_one_or_none() is None:
+        return None
+
+    rl_result = await db.execute(
+        delete(ReplyLog).where(ReplyLog.conversation_id == conversation_id)
+    )
+    msg_result = await db.execute(
+        delete(Message).where(
+            Message.conversation_id == conversation_id,
+            Message.sender.in_(("agent", "ai")),
+        )
+    )
+    await db.commit()
+    return {
+        "deleted_reply_logs": rl_result.rowcount or 0,
+        "deleted_messages": msg_result.rowcount or 0,
+    }

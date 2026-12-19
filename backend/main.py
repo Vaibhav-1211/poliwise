@@ -2,9 +2,10 @@
 FastAPI application — Poliwise backend.
 
 Endpoints:
-  GET  /conversations/{id}    — Full conversation detail (customer, order, brand, messages)
-  POST /generate-reply        — Generate an AI draft reply and persist a reply_log row
-  POST /reply-logs/{id}       — Approve / update a reply log with the agent's final response
+  GET  /conversations/{id}        — Full conversation detail (customer, order, brand, messages)
+  POST /conversations/{id}/reset  — Reset demo replies for a conversation (gated by ENABLE_DEMO_RESET)
+  POST /generate-reply            — Generate an AI draft reply and persist a reply_log row
+  POST /reply-logs/{id}           — Approve / update a reply log with the agent's final response
 
 CORS is configured via the ALLOWED_ORIGINS environment variable (comma-separated).
 """
@@ -28,6 +29,7 @@ from schemas import (
     GenerateReplyRequest,
     GenerateReplyResponse,
     ReplyLogSchema,
+    ResetConversationResponse,
     UpdateReplyLogRequest,
 )
 
@@ -52,6 +54,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+def is_demo_reset_enabled() -> bool:
+    """Return True when the demo conversation reset endpoint is enabled."""
+    return os.getenv("ENABLE_DEMO_RESET", "true").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -152,13 +164,14 @@ async def generate_reply(
             user_message=latest_msg.content,
         )
     except (llm_module.LLMError, httpx.HTTPError) as exc:
-        print(f"[generate-reply] LLM call failed: {type(exc).__name__}", flush=True)
+        print(f"generate-reply failed: {type(exc).__name__}", flush=True)
         raise HTTPException(
             status_code=502,
             detail="The AI service is temporarily unavailable. Please try again.",
         ) from exc
 
     if not ai_response or not ai_response.strip():
+        print("generate-reply failed: EmptyResponse", flush=True)
         raise HTTPException(
             status_code=502,
             detail="The AI service is temporarily unavailable. Please try again.",
@@ -213,3 +226,32 @@ async def update_reply_log(
     if log is None:
         raise HTTPException(status_code=404, detail="Reply log not found")
     return log
+
+
+# ---------------------------------------------------------------------------
+# POST /conversations/{id}/reset   (demo reset)
+# ---------------------------------------------------------------------------
+
+@app.post(
+    "/conversations/{conversation_id}/reset",
+    response_model=ResetConversationResponse,
+)
+async def reset_conversation(
+    conversation_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Delete all reply_logs and agent/ai messages for a demo conversation,
+    leaving customer messages and all parent records intact.
+
+    Gated by the ENABLE_DEMO_RESET environment variable (defaults to "true").
+    """
+    if not is_demo_reset_enabled():
+        raise HTTPException(
+            status_code=403,
+            detail="Demo reset is disabled on this server.",
+        )
+    result = await crud.reset_conversation(db, conversation_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    return result

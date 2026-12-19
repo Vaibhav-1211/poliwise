@@ -1,6 +1,6 @@
 # API Reference
 
-The Poliwise backend is a FastAPI service exposing three JSON endpoints. Interactive OpenAPI documentation is served automatically at `GET /docs` (`title: "Poliwise API"`, `version: "1.0.0"`), and the raw schema is available at `GET /openapi.json`.
+The Poliwise backend is a FastAPI service exposing four JSON endpoints. Interactive OpenAPI documentation is served automatically at `GET /docs` (`title: "Poliwise API"`, `version: "1.0.0"`), and the raw schema is available at `GET /openapi.json`.
 
 Base URL (local development): `http://localhost:8000`
 
@@ -13,6 +13,7 @@ Base URL (local development): `http://localhost:8000`
 | `GET` | `/conversations/{conversation_id}` | Fetch conversation metadata, customer, brand, latest order, and messages |
 | `POST` | `/generate-reply` | Retrieve relevant KB policies, generate an AI draft, and create a `reply_logs` draft |
 | `POST` | `/reply-logs/{log_id}` | Approve a reply log and persist the final `"ai"` message |
+| `POST` | `/conversations/{conversation_id}/reset` | Clear `reply_logs` and `"agent"`/`"ai"` messages for a demo conversation |
 
 ---
 
@@ -205,6 +206,47 @@ Returned when `status == "approved"` and `final_response` is empty or whitespace
 ```json
 {
   "detail": "Reply log not found"
+}
+```
+
+---
+
+## 4. `POST /conversations/{conversation_id}/reset`
+
+Deletes all `reply_logs` for the conversation and all `messages` with `sender` in `("agent", "ai")` in a single database transaction. Every `"customer"` message and all parent records (`brands`, `customers`, `orders`, `knowledge_base`, `conversations`) are preserved.
+
+Gated by the `ENABLE_DEMO_RESET` environment variable (defaults to `"true"`). When set to `"false"`, returns HTTP `403`.
+
+### Path Parameters
+- `conversation_id` (`integer`, required): ID of the conversation to reset.
+
+### Example Request
+```bash
+curl -s -X POST http://localhost:8000/conversations/1/reset
+```
+
+### Responses
+
+#### `200 OK` (`ResetConversationResponse`)
+```json
+{
+  "deleted_reply_logs": 2,
+  "deleted_messages": 1
+}
+```
+
+#### `403 Forbidden`
+Returned when `ENABLE_DEMO_RESET` is disabled (`false`, `0`, `no`, `off`):
+```json
+{
+  "detail": "Demo reset is disabled on this server."
+}
+```
+
+#### `404 Not Found`
+```json
+{
+  "detail": "Conversation not found"
 }
 ```
 

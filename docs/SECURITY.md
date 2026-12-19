@@ -16,10 +16,11 @@ This document describes how **Poliwise** handles credentials, logging, CORS, key
 
 - **What is logged:**
   - On successful LLM generation, [`backend/llm.py`](../backend/llm.py) logs the winning model identifier (`[llm] OpenRouter response generated using model: <model>`).
-  - On failed generation, [`backend/main.py`](../backend/main.py) logs only the exception class name (`[generate-reply] LLM call failed: <ExcType>`) and returns a generic `502` message to the client.
+  - On failed model attempts, [`backend/llm.py`](../backend/llm.py) logs a single concise line containing the model ID, HTTP status (or `"timeout"` / `"empty"`), and the first 200 characters of the provider error message (`[llm] OpenRouter attempt failed: model=<id> status=<status> message=<snippet>`), redacting `OPENROUTER_API_KEY` if echoed.
+  - When `/generate-reply` returns `502`, [`backend/main.py`](../backend/main.py) logs `generate-reply failed: <ExceptionType>` and returns the generic `502` message to the client.
   - Standard Uvicorn access logs record HTTP method, path, and status code.
 - **What is never logged or returned:**
-  - `OPENROUTER_API_KEY`, `Authorization` headers, `DATABASE_URL`, and raw upstream exception payloads are never printed to console logs or returned in HTTP error responses.
+  - `OPENROUTER_API_KEY`, `Authorization` headers, `DATABASE_URL`, prompts, and customer messages are never printed to console logs or returned in HTTP error responses.
 
 ---
 
@@ -50,7 +51,7 @@ CORS is configured in [`backend/main.py`](../backend/main.py) using `ALLOWED_ORI
 
 Poliwise v1.0.0 is an initial single-workspace MVP with the following known limitations:
 - **No authentication or authorization:** Anyone who can reach the backend URL can call `GET /conversations/{id}`, `POST /generate-reply`, and `POST /reply-logs/{id}` without logging in.
-- **Single hardcoded conversation in UI:** [`frontend/src/App.jsx`](../frontend/src/App.jsx) sets `CONVERSATION_ID = 1` without tenant or user scoping.
+- **Unauthenticated demo reset endpoint:** `POST /conversations/{id}/reset` is intentionally unauthenticated for the live demo so visitors can click **Start fresh** to clear replies while preserving the customer message and parent tables. To disable it in shared or production deployments, set `ENABLE_DEMO_RESET=false` (the endpoint returns HTTP `403` and the UI disables the button with a tooltip). Per-visitor conversations and agent authentication are on the roadmap.
 - **No rate limiting:** `POST /generate-reply` has no per-user or per-IP rate limit, which could allow OpenRouter quota exhaustion if exposed publicly without an auth proxy or API gateway.
 - **No CSRF / session protections:** Not currently applicable without cookie-based auth, but required once authentication is introduced.
 

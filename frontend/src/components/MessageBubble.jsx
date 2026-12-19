@@ -64,11 +64,11 @@ export default function MessageBubble({ message }) {
 
   return (
     <div className={`flex ${styles.wrapper} mb-3`}>
-      <div className="max-w-[80%]">
+      <div className="max-w-[85%] sm:max-w-[80%] min-w-0">
         <p className={`text-xs mb-1 font-medium ${styles.label}`}>
-          {label} {time && <span className="font-normal text-gray-400 ml-1">{time}</span>}
+          {label} {time && <span className="font-normal text-gray-500 ml-1">{time}</span>}
         </p>
-        <div className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${styles.bubble}`}>
+        <div className={`px-3.5 sm:px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${styles.bubble}`}>
           {renderFormattedContent(message.content)}
         </div>
       </div>

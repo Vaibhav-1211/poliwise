@@ -2,6 +2,20 @@
 
 All notable changes to **Poliwise** are documented in this file.
 
+## v1.0.1 — Demo Reset, Failure Diagnostics & Responsive Layout
+
+### Added
+- **Conversation reset endpoint (`POST /conversations/{id}/reset`):** Clears `reply_logs` and `"agent"`/`"ai"` messages in one transaction while preserving customer messages and parent records. Gated by `ENABLE_DEMO_RESET` (default `"true"`; returns `403` when disabled).
+- **Start fresh & Clear draft UI controls:** Header **Start fresh** button with confirmation modal (handles `403` by disabling with a tooltip) and **Clear draft** button in `RightPanel` to discard unapproved drafts.
+- **Concise LLM failure logging:** Single-line per-attempt diagnostics in `backend/llm.py` (model ID, status/`timeout`/`empty`, first 200 chars of sanitized provider message with no secrets/prompts) and `generate-reply failed: <ExceptionType>` in `backend/main.py`.
+- **Responsive layout (320px–desktop):** Single-column stacked layout with normal page scrolling below `lg` (`< 1024px`), 40/60 split workspace on desktop, `dvh` viewport sizing, safe-area-aware sticky Approve footer, 16px mobile textarea text (no iOS zoom), `>= 44px` touch action buttons, and accessible focus rings.
+- **Unit tests:** Added `backend/tests/test_reset.py` covering reset logic, `404` unknown conversation, and `403` disabled state.
+
+### Fixed
+- **Draft editor stability & safe formatting:** Empty draft text keeps the editor mounted with **Approve & Send** disabled and a `"Reply can't be empty"` hint; `**bold**` and line breaks render safely via React elements (reused across `MessageBubble` and the **Sent to Customer** card) with no `dangerouslySetInnerHTML`.
+
+---
+
 ## v1.0.0 — Poliwise Initial Release
 
 ### Added

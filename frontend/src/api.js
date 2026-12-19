@@ -41,3 +41,12 @@ export async function approveReplyLog(logId, { agentEditedResponse, finalRespons
   })
   return data
 }
+
+/**
+ * Reset a demo conversation — clears reply_logs and agent/ai messages,
+ * keeping customer messages and parent records intact.
+ */
+export async function resetConversation(conversationId) {
+  const { data } = await api.post(`/conversations/${conversationId}/reset`)
+  return data
+}

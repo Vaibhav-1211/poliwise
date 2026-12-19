@@ -20,7 +20,9 @@ Poliwise constrains the model to retrieved policy text and real order metadata, 
 - **Anti-hallucination guardrails:** Instructs the model never to confirm or deny refund/return eligibility when facts fall outside stated windows, escalating edge cases to human review.
 - **Human-in-the-loop review:** Agents inspect the exact retrieved context entries, edit the AI draft freely (tracked via an `Edited` badge), and approve when ready.
 - **Transactional persistence & audit trail:** Approving a draft updates `reply_logs` (`ai_generated_response`, `agent_edited_response`, `final_response`, `status="approved"`) and persists the final `"ai"` message to `messages` in the same database transaction (idempotently).
-- **Resilient OpenRouter client:** Handles empty/null model outputs (`LLMError`), retries transient errors (`429`, `502`, `503`, `504`, timeouts) with backoff (`2s`, `4s`), supports disabling reasoning tokens, and falls back across configured models.
+- **Resilient OpenRouter client:** Handles empty/null model outputs (`LLMError`), retries transient errors (`429`, `502`, `503`, `504`, timeouts) with backoff (`2s`, `4s`), logs concise single-line failure diagnostics without secrets, supports disabling reasoning tokens, and falls back across configured models.
+- **Demo reset & draft controls:** One-click **Start fresh** button (backed by `POST /conversations/{id}/reset`, gated by `ENABLE_DEMO_RESET`) clears replies while preserving customer messages; **Clear draft** discards an unapproved local draft.
+- **Responsive on mobile, tablet and desktop:** Single-column stacked flow on phones/tablets (`< lg`) with safe-area-aware sticky controls, and a 40/60 split workspace on desktop (`≥ lg`).
 
 ## How the Anti-Hallucination Approach Works
 
@@ -132,6 +134,7 @@ poliwise/
 | `ALLOWED_ORIGINS` | No | `http://localhost:5173,http://localhost:3000` | Comma-separated allowed CORS origins |
 | `APP_URL` | No | `http://localhost:5173` | Sent as `HTTP-Referer` header to OpenRouter |
 | `APP_NAME` | No | `Poliwise` | Sent as `X-Title` header to OpenRouter |
+| `ENABLE_DEMO_RESET` | No | `true` | Enables `POST /conversations/{id}/reset` (set `false` to disable with HTTP `403`) |
 
 ### Frontend (`frontend/.env`)
 
